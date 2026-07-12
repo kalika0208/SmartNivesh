@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SmartNivesh - Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <nav>
+    <h1>SmartNivesh</h1>
+    <div>
+      <a href="/dashboard.html">Dashboard</a>
+      <a href="/transactions.html">Income & Expenses</a>
+      <a href="/investments.html">Investments</a>
+      <a href="/calculator.html">Calculator</a>
+      <a href="/advisor.html">Advisor</a>
+      <a id="darkModeToggle" href="#">Dark Mode</a>
+      <a id="logoutLink" href="#">Logout</a>
+    </div>
+  </nav>
+
+  <div class="container">
+
+    <div class="card">
+      <h2>Portfolio Overview</h2>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="value" id="totalInvested">-</div><div class="label">Total Invested</div></div>
+        <div class="stat-box"><div class="value" id="currentValue">-</div><div class="label">Current Value</div></div>
+        <div class="stat-box"><div class="value" id="profitLoss">-</div><div class="label">Profit / Loss</div></div>
+        <div class="stat-box"><div class="value" id="cagr">-</div><div class="label">Portfolio CAGR</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Monthly Cash Flow</h2>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="value" id="monthlyIncome">-</div><div class="label">Monthly Income</div></div>
+        <div class="stat-box"><div class="value" id="monthlyExpense">-</div><div class="label">Monthly Expense</div></div>
+        <div class="stat-box"><div class="value" id="monthlySurplus">-</div><div class="label">Monthly Surplus</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Asset Allocation</h2>
+      <canvas id="allocationChart" height="200"></canvas>
+    </div>
+
+    <div class="card">
+      <h2>Expenses by Category</h2>
+      <canvas id="expenseChart" height="200"></canvas>
+    </div>
+
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script>
+    requireLogin();
+
+    document.getElementById("logoutLink").addEventListener("click", logout);
+    document.getElementById("darkModeToggle").addEventListener("click", () => {
+      document.body.classList.toggle("dark-mode");
+    });
+
+    function formatMoney(value) {
+      return "Rs. " + Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+    }
+
+    async function loadDashboard() {
+      const res = await apiFetch("/api/dashboard");
+      if (!res) return;
+      const data = await res.json();
+
+      document.getElementById("totalInvested").innerText = formatMoney(data.totalInvested);
+      document.getElementById("currentValue").innerText = formatMoney(data.currentValue);
+      document.getElementById("profitLoss").innerText = formatMoney(data.profitOrLoss);
+      document.getElementById("cagr").innerText = (data.cagrPercent || 0).toFixed(2) + "%";
+
+      document.getElementById("monthlyIncome").innerText = formatMoney(data.monthlyIncome);
+      document.getElementById("monthlyExpense").innerText = formatMoney(data.monthlyExpense);
+      document.getElementById("monthlySurplus").innerText = formatMoney(data.monthlySurplus);
+
+      renderPieChart("allocationChart", data.assetAllocation, "Asset Allocation");
+      renderPieChart("expenseChart", data.expenseByCategory, "Expenses by Category");
+    }
+
+    function renderPieChart(canvasId, dataObj, label) {
+      const ctx = document.getElementById(canvasId).getContext("2d");
+      const labels = Object.keys(dataObj || {});
+      const values = Object.values(dataObj || {});
+
+      new Chart(ctx, {
+        type: "pie",
+        data: {
+          labels: labels.length ? labels : ["No data yet"],
+          datasets: [{
+            data: values.length ? values : [1],
+            backgroundColor: ["#15803d", "#22c55e", "#86efac", "#facc15", "#fb923c", "#f87171", "#60a5fa"],
+          }],
+        },
+        options: { plugins: { legend: { position: "bottom" } } },
+      });
+    }
+
+    loadDashboard();
+  </script>
+
+</body>
+</html>

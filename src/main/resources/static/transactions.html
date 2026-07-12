@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SmartNivesh - Income & Expenses</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <nav>
+    <h1>SmartNivesh</h1>
+    <div>
+      <a href="/dashboard.html">Dashboard</a>
+      <a href="/transactions.html">Income & Expenses</a>
+      <a href="/investments.html">Investments</a>
+      <a href="/calculator.html">Calculator</a>
+      <a href="/advisor.html">Advisor</a>
+      <a id="logoutLink" href="#">Logout</a>
+    </div>
+  </nav>
+
+  <div class="container">
+
+    <div class="card">
+      <h2>Add Income</h2>
+      <form id="incomeForm">
+        <label>Source</label>
+        <input type="text" id="incomeSource" placeholder="Salary, Freelance, Rental..." required>
+        <label>Amount</label>
+        <input type="number" id="incomeAmount" placeholder="e.g. 60000" required>
+        <label>Date Received</label>
+        <input type="date" id="incomeDate" required>
+        <button type="submit">Add Income</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Your Income</h2>
+      <table id="incomeTable">
+        <thead><tr><th>Source</th><th>Amount</th><th>Date</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Add Expense</h2>
+      <form id="expenseForm">
+        <label>Category</label>
+        <input type="text" id="expenseCategory" placeholder="Food, Rent, Travel..." required>
+        <label>Amount</label>
+        <input type="number" id="expenseAmount" placeholder="e.g. 5000" required>
+        <label>Date Spent</label>
+        <input type="date" id="expenseDate" required>
+        <label>Note (optional)</label>
+        <input type="text" id="expenseNote" placeholder="Any note">
+        <button type="submit">Add Expense</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Your Expenses</h2>
+      <table id="expenseTable">
+        <thead><tr><th>Category</th><th>Amount</th><th>Date</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script>
+    requireLogin();
+    document.getElementById("logoutLink").addEventListener("click", logout);
+
+    async function loadIncomes() {
+      const res = await apiFetch("/api/income");
+      if (!res) return;
+      const incomes = await res.json();
+      const tbody = document.querySelector("#incomeTable tbody");
+      tbody.innerHTML = "";
+      incomes.forEach(i => {
+        tbody.innerHTML += `<tr>
+          <td>${i.source}</td><td>Rs. ${i.amount}</td><td>${i.receivedDate || ""}</td>
+          <td><button onclick="deleteIncome(${i.id})">Delete</button></td>
+        </tr>`;
+      });
+    }
+
+    async function loadExpenses() {
+      const res = await apiFetch("/api/expense");
+      if (!res) return;
+      const expenses = await res.json();
+      const tbody = document.querySelector("#expenseTable tbody");
+      tbody.innerHTML = "";
+      expenses.forEach(e => {
+        tbody.innerHTML += `<tr>
+          <td>${e.category}</td><td>Rs. ${e.amount}</td><td>${e.spentDate || ""}</td>
+          <td><button onclick="deleteExpense(${e.id})">Delete</button></td>
+        </tr>`;
+      });
+    }
+
+    async function deleteIncome(id) {
+      await apiFetch(`/api/income/${id}`, { method: "DELETE" });
+      loadIncomes();
+    }
+
+    async function deleteExpense(id) {
+      await apiFetch(`/api/expense/${id}`, { method: "DELETE" });
+      loadExpenses();
+    }
+
+    document.getElementById("incomeForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await apiFetch("/api/income", {
+        method: "POST",
+        body: JSON.stringify({
+          source: document.getElementById("incomeSource").value,
+          amount: parseFloat(document.getElementById("incomeAmount").value),
+          receivedDate: document.getElementById("incomeDate").value,
+          recurringMonthly: true,
+        }),
+      });
+      e.target.reset();
+      loadIncomes();
+    });
+
+    document.getElementById("expenseForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await apiFetch("/api/expense", {
+        method: "POST",
+        body: JSON.stringify({
+          category: document.getElementById("expenseCategory").value,
+          amount: parseFloat(document.getElementById("expenseAmount").value),
+          spentDate: document.getElementById("expenseDate").value,
+          note: document.getElementById("expenseNote").value,
+        }),
+      });
+      e.target.reset();
+      loadExpenses();
+    });
+
+    loadIncomes();
+    loadExpenses();
+  </script>
+
+</body>
+</html>

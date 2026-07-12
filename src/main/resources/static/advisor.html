@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SmartNivesh - Financial Advisor</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <nav>
+    <h1>SmartNivesh</h1>
+    <div>
+      <a href="/dashboard.html">Dashboard</a>
+      <a href="/transactions.html">Income & Expenses</a>
+      <a href="/investments.html">Investments</a>
+      <a href="/calculator.html">Calculator</a>
+      <a href="/advisor.html">Advisor</a>
+      <a id="logoutLink" href="#">Logout</a>
+    </div>
+  </nav>
+
+  <div class="container" style="max-width: 700px;">
+
+    <div class="card">
+      <h2>Your Personalised Suggestion</h2>
+      <p style="font-size:13px; color:#6b7280;">
+        Based on your monthly income, expenses, age, and risk profile - calculated using
+        standard personal-finance rules (6-months emergency fund, "100 minus age" equity rule).
+      </p>
+
+      <div class="stats-grid">
+        <div class="stat-box"><div class="value" id="emergencyFund">-</div><div class="label">Recommended Emergency Fund</div></div>
+        <div class="stat-box"><div class="value" id="monthlySip">-</div><div class="label">Recommended Monthly SIP</div></div>
+      </div>
+
+      <br>
+      <h2>Suggested Asset Allocation</h2>
+      <table id="allocationTable">
+        <thead><tr><th>Asset Class</th><th>Percentage</th></tr></thead>
+        <tbody></tbody>
+      </table>
+
+      <br>
+      <p id="adviceText" style="font-size:14px; line-height:1.6;"></p>
+    </div>
+
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script>
+    requireLogin();
+    document.getElementById("logoutLink").addEventListener("click", logout);
+
+    function formatMoney(value) {
+      return "Rs. " + Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+    }
+
+    async function loadAdvice() {
+      const res = await apiFetch("/api/advisor/suggestion");
+      if (!res) return;
+      const data = await res.json();
+
+      document.getElementById("emergencyFund").innerText = formatMoney(data.recommendedEmergencyFund);
+      document.getElementById("monthlySip").innerText = formatMoney(data.recommendedMonthlySip);
+      document.getElementById("adviceText").innerText = data.advice;
+
+      const tbody = document.querySelector("#allocationTable tbody");
+      tbody.innerHTML = "";
+      for (const [asset, percent] of Object.entries(data.assetAllocationPercent || {})) {
+        tbody.innerHTML += `<tr><td>${asset}</td><td>${percent}%</td></tr>`;
+      }
+    }
+
+    loadAdvice();
+  </script>
+
+</body>
+</html>

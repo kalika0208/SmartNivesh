@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SmartNivesh - Personal Finance & Investment Platform</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <nav>
+    <div class="brand">
+      <span>💰</span>
+      <h1>SmartNivesh</h1>
+    </div>
+    <div>
+      <a href="https://github.com/kalika0208/SmartNivesh" target="_blank">GitHub</a>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <span class="badge">🎓 Personal Finance Project</span>
+    <h2>Welcome to SmartNivesh</h2>
+    <p>
+      Track your income and expenses, manage your investment portfolio, and get
+      simple, rule-based advice on how much to save and where to invest -
+      based on your age, income, and risk appetite.
+    </p>
+    <div class="hero-buttons">
+      <a href="#authCard" class="btn btn-primary">Get Started ↓</a>
+    </div>
+  </div>
+
+  <div class="features">
+    <div class="feature-card">
+      <div class="icon">💵</div>
+      <h3>Income & Expenses</h3>
+      <p>Log your salary and spending, categorized for easy tracking.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">📈</div>
+      <h3>Portfolio Dashboard</h3>
+      <p>See total invested, current value, profit/loss, and CAGR at a glance.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🧮</div>
+      <h3>SIP & Lump-Sum Calculator</h3>
+      <p>Project future value using standard compound-interest formulas.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🎯</div>
+      <h3>Financial Advisor</h3>
+      <p>Rule-based suggestions for emergency fund size and asset allocation.</p>
+    </div>
+  </div>
+
+  <div class="container" id="authCard" style="max-width: 420px;">
+
+    <div class="card">
+      <h2 id="formTitle">Login</h2>
+
+      <form id="authForm">
+        <div id="registerFields" style="display:none;">
+          <label>Full Name</label>
+          <input type="text" id="fullName" placeholder="Your name">
+
+          <label>Age</label>
+          <input type="number" id="age" placeholder="e.g. 25">
+
+          <label>Risk Profile</label>
+          <select id="riskProfile">
+            <option value="LOW">Low - I prefer safety</option>
+            <option value="MEDIUM" selected>Medium - Balanced</option>
+            <option value="HIGH">High - I can take risk for higher returns</option>
+          </select>
+        </div>
+
+        <label>Email</label>
+        <input type="email" id="email" placeholder="you@example.com" required>
+
+        <label>Password</label>
+        <input type="password" id="password" placeholder="At least 6 characters" required>
+
+        <button type="submit" id="submitBtn">Login</button>
+      </form>
+
+      <p id="message"></p>
+
+      <div class="toggle-link">
+        <span id="toggleText">Don't have an account? <a id="toggleLink">Register</a></span>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    Built by Lakshita · SmartNivesh — Personal Finance & Investment Platform · <a href="https://github.com/kalika0208/SmartNivesh" style="color:#15803d;">View source on GitHub</a>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script>
+    let mode = "login"; // or "register"
+
+    const formTitle = document.getElementById("formTitle");
+    const registerFields = document.getElementById("registerFields");
+    const submitBtn = document.getElementById("submitBtn");
+    const toggleText = document.getElementById("toggleText");
+    const toggleLink = document.getElementById("toggleLink");
+    const message = document.getElementById("message");
+
+    function handleToggleClick() {
+      mode = mode === "login" ? "register" : "login";
+      if (mode === "register") {
+        formTitle.innerText = "Create an account";
+        registerFields.style.display = "block";
+        submitBtn.innerText = "Register";
+        toggleText.innerHTML = 'Already have an account? <a id="toggleLink">Login</a>';
+      } else {
+        formTitle.innerText = "Login";
+        registerFields.style.display = "none";
+        submitBtn.innerText = "Login";
+        toggleText.innerHTML = 'Don\'t have an account? <a id="toggleLink">Register</a>';
+      }
+      document.getElementById("toggleLink").addEventListener("click", handleToggleClick);
+    }
+
+    toggleLink.addEventListener("click", handleToggleClick);
+
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      message.innerText = "";
+
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      const path = mode === "login" ? "/api/auth/login" : "/api/auth/register";
+      const body = mode === "login"
+        ? { email, password }
+        : {
+            email, password,
+            fullName: document.getElementById("fullName").value,
+            age: parseInt(document.getElementById("age").value) || null,
+            riskProfile: document.getElementById("riskProfile").value,
+          };
+
+      const res = await fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        saveToken(data.token);
+        window.location.href = "/dashboard.html";
+      } else {
+        const err = await res.json();
+        const firstError = typeof err === "object" && !err.message
+          ? Object.values(err)[0]
+          : err.message;
+        message.innerHTML = `<span class="error-text">${firstError || "Something went wrong. Please try again."}</span>`;
+      }
+    });
+  </script>
+
+</body>
+</html>
