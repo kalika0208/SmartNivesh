@@ -22,59 +22,6 @@ Repository layer    -> talks to the database (Spring Data JPA)
 MySQL database
 ```
 
-Every request that touches `/api/**` (except `/api/auth/**`) must include
-a valid JWT in the `Authorization` header. `JwtAuthFilter` checks this on
-every request before it reaches a controller.
-
-## Folder structure
-
-```
-SmartNivesh/
-├── pom.xml
-├── schema.sql                      # reference SQL schema + ERD (auto-created by Hibernate)
-├── src/main/java/com/smartnivesh/
-│   ├── SmartNiveshApplication.java # entry point
-│   ├── entity/                     # @Entity classes = database tables
-│   │   ├── User.java
-│   │   ├── Income.java
-│   │   ├── Expense.java
-│   │   ├── Investment.java
-│   │   └── SavingsGoal.java
-│   ├── dto/                        # request/response shapes (never expose entities directly)
-│   ├── repository/                 # Spring Data JPA interfaces (no SQL to write!)
-│   ├── service/                    # business logic + calculations
-│   │   ├── AuthService.java
-│   │   ├── CalculatorService.java      # SIP / lump-sum / CAGR math
-│   │   ├── FinancialAdvisorService.java # rule-based suggestion engine
-│   │   ├── DashboardService.java
-│   │   └── ...
-│   ├── controller/                 # REST endpoints
-│   ├── security/                   # JWT generation + request filter
-│   ├── exception/                  # custom exceptions + global handler
-│   └── config/                     # Spring Security + Swagger config
-├── src/main/resources/
-│   ├── application.properties
-│   └── static/                     # plain HTML/CSS/JS frontend
-│       ├── index.html              # login/register
-│       ├── dashboard.html
-│       ├── transactions.html       # income & expenses
-│       ├── investments.html
-│       ├── calculator.html
-│       └── advisor.html
-└── src/test/java/.../service/
-    ├── CalculatorServiceTest.java
-    └── FinancialAdvisorServiceTest.java
-```
-
-## Why plain HTML/CSS/JS instead of React?
-
-It does the exact same job (calls the REST API, shows the data) but every
-file can be opened and understood top-to-bottom without a build step,
-node_modules, or JSX syntax - better for you to explain confidently in an
-interview. The backend is a proper REST API either way, so upgrading the
-frontend to React later would only mean rewriting these HTML files -
-zero backend changes needed.
-
 ## Core logic explained simply
 
 **JWT Authentication** — when you log in, the server creates a signed
@@ -97,41 +44,6 @@ This was a deliberate choice: an interviewer can ask "why did it suggest
 this number?" and you can point to the exact rule, instead of a black-box
 model you can't explain.
 
-## Setup
-
-### 1. Prerequisites
-- Java 21
-- Maven
-- MySQL running locally
-
-### 2. Configure the database
-Edit `src/main/resources/application.properties`:
-```properties
-spring.datasource.username=root
-spring.datasource.password=YOUR_MYSQL_PASSWORD
-```
-The database `smartnivesh` and all tables are created automatically on
-first run (`ddl-auto=update`) - you do not need to run `schema.sql`
-manually, it's there purely for documentation/interview purposes.
-
-### 3. Run it
-```bash
-cd SmartNivesh
-mvn spring-boot:run
-```
-
-Then open **http://localhost:8080** in your browser — this loads the
-login/register page.
-
-### 4. API docs (Swagger)
-Visit **http://localhost:8080/swagger-ui.html** to see and test every
-endpoint. Click "Authorize", paste your JWT (get one from `/api/auth/login`),
-and you can call protected endpoints straight from the docs page.
-
-### 5. Run tests
-```bash
-mvn test
-```
 
 ## API summary
 
@@ -170,12 +82,3 @@ Full request/response schemas are visible in Swagger UI.
 calculator, CAGR & portfolio math, rule-based advisor, dashboard
 aggregation API, global exception handling, input validation, Swagger
 docs, JUnit tests, responsive-ish plain HTML/CSS/JS frontend with dark mode.
-
-**Good to mention as "planned next steps" in an interview (shows maturity
-about scope):**
-- PDF export of monthly reports (e.g. using `iText` or `OpenPDF`).
-- Real market-data API integration to auto-update `currentValue` for stocks.
-- Notifications (e.g. email reminders for SIP due dates) via Spring's
-  `@Scheduled` + an email starter.
-- Migrate the frontend to React for a richer, componentized UI.
-- Role-based access control if you add an admin panel.
